@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMIN
+  VENDEDOR
+  ALMACEN
+}
+
+enum SituacionCompra {
+  PENDIENTE
+  RECIBIDA
+  ANULADA
+}
+
+enum SituacionVenta {
+  PENDIENTE
+  DESPACHADA
+  ANULADA
+}
+
+model Usuario {
+  id_usuario Int    @id @default(autoincrement())
+  nombre     String
+  email      String @unique
+  password   String
+  rol        Rol    @default(VENDEDOR)
+
+  ordenesVenta OrdenVenta[]
+
+  @@map("usuario")
+}
+
+model Laboratorio {
+  CodLab      Int     @id @default(autoincrement())
+  razonSocial String  @unique
+  direccion   String
+  telefono    String
+  email       String
+  contacto    String
+
+  ordenesCompra OrdenCompra[]
+
+  @@map("laboratorio")
+}
+
+model Especialidad {
+  CodEspec       Int     @id @default(autoincrement())
+  descripcionEsp String  @unique
+
+  medicamentos Medicamento[]
+
+  @@map("especialidad")
+}
+
+model TipoMedic {
+  CodTipoMed  Int     @id @default(autoincrement())
+  descripcion String  @unique
+
+  medicamentos Medicamento[]
+
+  @@map("tipo_medic")
+}
+
+model Medicamento {
+  CodMedicamento   Int      @id @default(autoincrement())
+  descripcionMed   String
+  fechaFabricacion DateTime
+  fechaVencimiento DateTime
+  Presentacion     String
+  stock            Int      @default(0)
+  precioVentaUni   Decimal  @db.Decimal(10, 2)
+  precioVentaPres  Decimal  @db.Decimal(10, 2)
+  Marca            String
+  CodTipoMed       Int
+  CodEspec         Int
+
+  tipoMedic    TipoMedic    @relation(fields: [CodTipoMed], references: [CodTipoMed])
+  especialidad Especialidad @relation(fields: [CodEspec], references: [CodEspec])
+
+  detallesCompra DetalleOrdenCompra[]
+  detallesVenta  DetalleOrdenVta[]
+
+  @@map("medicamento")
+}
+
+model OrdenCompra {
+  NroOrdenC      Int             @id @default(autoincrement())
+  fechaEmision   DateTime
+  Situacion      SituacionCompra @default(PENDIENTE)
+  Total          Decimal         @db.Decimal(10, 2) @default(0)
+  NrofacturaProv String
+  CodLab         Int
+
+  laboratorio Laboratorio          @relation(fields: [CodLab], references: [CodLab])
+  detalles    DetalleOrdenCompra[]
+
+  @@map("orden_compra")
+}
+
+model DetalleOrdenCompra {
+  id_orden_compra Int
+  CodMedicamento  Int
+  descripcion     String
+  cantidad        Int
+  precio          Decimal @db.Decimal(10, 2)
+  montouni        Decimal @db.Decimal(10, 2)
+
+  ordenCompra OrdenCompra @relation(fields: [id_orden_compra], references: [NroOrdenC])
+  medicamento Medicamento @relation(fields: [CodMedicamento], references: [CodMedicamento])
+
+  @@id([id_orden_compra, CodMedicamento])
+  @@map("detalle_orden_compra")
+}
+
+model OrdenVenta {
+  NroOrdenVta  Int            @id @default(autoincrement())
+  fechaEmision DateTime
+  Motivo       String
+  Situacion    SituacionVenta @default(PENDIENTE)
+  id_usuario   Int
+
+  usuario  Usuario           @relation(fields: [id_usuario], references: [id_usuario])
+  detalles DetalleOrdenVta[]
+
+  @@map("orden_venta")
+}
+
+model DetalleOrdenVta {
+  id_orden_venta   Int
+  CodMedicamento   Int
+  descripcionMed   String
+  cantidadRequerida Int
+
+  ordenVenta  OrdenVenta  @relation(fields: [id_orden_venta], references: [NroOrdenVta])
+  medicamento Medicamento @relation(fields: [CodMedicamento], references: [CodMedicamento])
+
+  @@id([id_orden_venta, CodMedicamento])
+  @@map("detalle_orden_vta")
+}

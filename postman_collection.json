@@ -1,0 +1,721 @@
+{
+  "info": {
+    "name": "DAWA Evaluacion 2 - API Farmaceutica",
+    "_postman_id": "dawa-api-farmaceutica-2024",
+    "description": "Colección de pruebas para la API Farmacéutica — Evaluación N°2 DAWA Tecsup",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_vendedor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_almacen",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "1.1 Registrar usuario ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Admin Principal\",\n  \"email\": \"admin@farmacia.com\",\n  \"password\": \"admin123\",\n  \"rol\": \"ADMIN\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('No contiene password', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Registrar usuario VENDEDOR",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Vendedor Test\",\n  \"email\": \"vendedor@farmacia.com\",\n  \"password\": \"vend123\",\n  \"rol\": \"VENDEDOR\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Registrar usuario ALMACEN",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Almacen Test\",\n  \"email\": \"almacen@farmacia.com\",\n  \"password\": \"alm123\",\n  \"rol\": \"ALMACEN\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.4 Registrar email duplicado → 409",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Duplicado\",\n  \"email\": \"admin@farmacia.com\",\n  \"password\": \"admin123\",\n  \"rol\": \"ADMIN\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/register", "host": ["{{base_url}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 409 email duplicado', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.5 Login ADMIN → obtener token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@farmacia.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contiene token', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('token');",
+                  "  pm.collectionVariables.set('token_admin', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.6 Login VENDEDOR → obtener token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendedor@farmacia.com\",\n  \"password\": \"vend123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('token_vendedor', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.7 Login ALMACEN → obtener token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"almacen@farmacia.com\",\n  \"password\": \"alm123\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('token_almacen', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.8 Login contraseña incorrecta → 401",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@farmacia.com\",\n  \"password\": \"wrongpass\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/auth/login", "host": ["{{base_url}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 401 credenciales inválidas', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.9 Acceso sin token → 401",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/api/medicamentos", "host": ["{{base_url}}"], "path": ["api", "medicamentos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 401 sin token', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Autorización (Roles)",
+      "item": [
+        {
+          "name": "2.1 VENDEDOR accede a compras → 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_vendedor}}" }],
+            "url": { "raw": "{{base_url}}/api/compras", "host": ["{{base_url}}"], "path": ["api", "compras"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 403 rol incorrecto', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 ALMACEN accede a ventas → 403",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_almacen}}" }],
+            "url": { "raw": "{{base_url}}/api/ventas", "host": ["{{base_url}}"], "path": ["api", "ventas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 403 rol incorrecto', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 ALMACEN accede a compras → OK",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_almacen}}" }],
+            "url": { "raw": "{{base_url}}/api/compras", "host": ["{{base_url}}"], "path": ["api", "compras"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 200 rol correcto', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.4 VENDEDOR elimina medicamento → 403",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_vendedor}}" }],
+            "url": { "raw": "{{base_url}}/api/medicamentos/1", "host": ["{{base_url}}"], "path": ["api", "medicamentos", "1"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status 403 solo ADMIN puede eliminar', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Datos de Referencia",
+      "item": [
+        {
+          "name": "3.1 Crear Especialidad",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcionEsp\": \"Cardiología\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/especialidades", "host": ["{{base_url}}"], "path": ["api", "especialidades"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Crear TipoMedic",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Tableta\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/tipos-medic", "host": ["{{base_url}}"], "path": ["api", "tipos-medic"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Crear Laboratorio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razonSocial\": \"Bayer Peru SAC\",\n  \"direccion\": \"Av. Principal 123\",\n  \"telefono\": \"01-2345678\",\n  \"email\": \"contacto@bayer.pe\",\n  \"contacto\": \"Juan Perez\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/laboratorios", "host": ["{{base_url}}"], "path": ["api", "laboratorios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+            }
+          ]
+        },
+        {
+          "name": "3.4 Listar Laboratorios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/laboratorios", "host": ["{{base_url}}"], "path": ["api", "laboratorios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Medicamentos",
+      "item": [
+        {
+          "name": "4.1 Crear medicamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcionMed\": \"Aspirina 500mg\",\n  \"fechaFabricacion\": \"2024-01-01\",\n  \"fechaVencimiento\": \"2026-01-01\",\n  \"Presentacion\": \"Caja x 20 tabletas\",\n  \"stock\": 0,\n  \"precioVentaUni\": 0.50,\n  \"precioVentaPres\": 8.00,\n  \"Marca\": \"Bayer\",\n  \"CodTipoMed\": 1,\n  \"CodEspec\": 1\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/medicamentos", "host": ["{{base_url}}"], "path": ["api", "medicamentos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('medicamento_id', body.CodMedicamento);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Listar medicamentos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/medicamentos", "host": ["{{base_url}}"], "path": ["api", "medicamentos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es un array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Actualizar medicamento",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_admin}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precioVentaUni\": 0.60,\n  \"precioVentaPres\": 9.50\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/medicamentos/1", "host": ["{{base_url}}"], "path": ["api", "medicamentos", "1"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "4.4 Eliminar medicamento (solo ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/medicamentos/999", "host": ["{{base_url}}"], "path": ["api", "medicamentos", "999"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 404 no encontrado', () => pm.response.to.have.status(404));"] }
+            }
+          ]
+        },
+        {
+          "name": "4.5 Medicamento no encontrado → 404",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/medicamentos/99999", "host": ["{{base_url}}"], "path": ["api", "medicamentos", "99999"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Compras",
+      "item": [
+        {
+          "name": "5.1 Registrar orden de compra",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_almacen}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEmision\": \"2024-05-01\",\n  \"NrofacturaProv\": \"F001-00123\",\n  \"CodLab\": 1,\n  \"detalles\": [\n    {\n      \"CodMedicamento\": 1,\n      \"descripcion\": \"Aspirina 500mg\",\n      \"cantidad\": 100,\n      \"precio\": 0.30\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/compras", "host": ["{{base_url}}"], "path": ["api", "compras"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.Situacion).to.eql('PENDIENTE');",
+                  "pm.collectionVariables.set('compra_id', body.NroOrdenC);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.2 Recibir compra → stock aumenta",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_almacen}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Situacion\": \"RECIBIDA\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/compras/1/situacion", "host": ["{{base_url}}"], "path": ["api", "compras", "1", "situacion"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Situacion RECIBIDA', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.Situacion).to.eql('RECIBIDA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.3 Verificar stock aumentó",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/medicamentos/1", "host": ["{{base_url}}"], "path": ["api", "medicamentos", "1"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Stock > 0', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.stock).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.4 Re-recibir compra ya RECIBIDA → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_almacen}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Situacion\": \"RECIBIDA\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/compras/1/situacion", "host": ["{{base_url}}"], "path": ["api", "compras", "1", "situacion"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 400 transición no permitida', () => pm.response.to.have.status(400));"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Ventas",
+      "item": [
+        {
+          "name": "6.1 Registrar venta con stock suficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_vendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEmision\": \"2024-05-02\",\n  \"Motivo\": \"Venta al cliente\",\n  \"detalles\": [\n    {\n      \"CodMedicamento\": 1,\n      \"descripcionMed\": \"Aspirina 500mg\",\n      \"cantidadRequerida\": 10\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/ventas", "host": ["{{base_url}}"], "path": ["api", "ventas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.Situacion).to.eql('PENDIENTE');",
+                  "pm.collectionVariables.set('venta_id', body.NroOrdenVta);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.2 Despachar venta → stock disminuye",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_vendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Situacion\": \"DESPACHADA\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/ventas/1/situacion", "host": ["{{base_url}}"], "path": ["api", "ventas", "1", "situacion"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Situacion DESPACHADA', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.Situacion).to.eql('DESPACHADA');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.3 Verificar stock disminuyó",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/medicamentos/1", "host": ["{{base_url}}"], "path": ["api", "medicamentos", "1"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Stock es 90 (100 - 10)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.stock).to.eql(90);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.4 Registrar venta sin stock → 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_vendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEmision\": \"2024-05-02\",\n  \"Motivo\": \"Venta grande\",\n  \"detalles\": [\n    {\n      \"CodMedicamento\": 1,\n      \"descripcionMed\": \"Aspirina 500mg\",\n      \"cantidadRequerida\": 9999\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/ventas", "host": ["{{base_url}}"], "path": ["api", "ventas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Venta creada PENDIENTE', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('venta_sin_stock_id', body.NroOrdenVta);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.5 Despachar venta sin stock → 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_vendedor}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Situacion\": \"DESPACHADA\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/ventas/{{venta_sin_stock_id}}/situacion", "host": ["{{base_url}}"], "path": ["api", "ventas", "{{venta_sin_stock_id}}", "situacion"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 409 stock insuficiente', () => pm.response.to.have.status(409));"] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
